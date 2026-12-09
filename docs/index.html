@@ -23,10 +23,13 @@
   </main>
   <script>
     const form = document.querySelector('#form'), subtitle = document.querySelector('#subtitle'), message = document.querySelector('#message');
-    const fields = (...items) => items.map(([name, type = 'text']) => `<label>${name}<input required name="${name}" type="${type}"></label>`).join('');
+    const questions = ['What is your favorite sport?', 'What is your favorite color?', 'What is the name of your first school?'];
+    const fields = (...items) => items.map(([name, type = 'text']) => type === 'question'
+      ? `<label>${name}<select required name="${name}"><option value="" selected disabled>Select a question</option>${questions.map(q => `<option>${q}</option>`).join('')}</select></label>`
+      : `<label>${name}<input required name="${name}" type="${type}"></label>`).join('');
     const button = (text) => `<button>${text}</button>`;
     const render = (title, html, submit) => { subtitle.textContent = title; form.innerHTML = html; form.onsubmit = event => { event.preventDefault(); submit(new FormData(form)); }; };
-    const register = () => render('Create an account', fields(['Username'], ['Password', 'password'], ['Security question'], ['Security answer', 'password']) + button('Register'), data => {
+    const register = () => render('Create an account', fields(['Username'], ['Password', 'password'], ['Security question', 'question'], ['Security answer', 'password']) + button('Register'), data => {
       localStorage.user = JSON.stringify(Object.fromEntries(data)); message.textContent = 'Registered successfully.'; login();
     });
     const login = () => render('Level 1 of 3 - Password', fields(['Username'], ['Password', 'password']) + button('Continue'), data => {

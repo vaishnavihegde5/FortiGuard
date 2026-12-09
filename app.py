@@ -44,9 +44,9 @@ class FortiGuard(tk.Tk):
         return frame
 
     @staticmethod
-    def field(frame, row, label, secret=False):
+    def field(frame, row, label, secret=False, choices=None):
         ttk.Label(frame, text=label).grid(row=row, column=0, sticky="w", padx=(0, 12), pady=5)
-        entry = ttk.Entry(frame, width=28, show="•" if secret else "")
+        entry = ttk.Combobox(frame, width=25, state="readonly", values=choices) if choices else ttk.Entry(frame, width=28, show="•" if secret else "")
         entry.grid(row=row, column=1, pady=5)
         return entry
 
@@ -54,7 +54,9 @@ class FortiGuard(tk.Tk):
         frame = self.page("Create an account")
         username = self.field(frame, 2, "New Username")
         password = self.field(frame, 3, "New Password", True)
-        question = self.field(frame, 4, "Security Question")
+        question = self.field(frame, 4, "Security Question", choices=(
+            "What is your favorite sport?", "What is your favorite color?",
+            "What is the name of your first school?"))
         answer = self.field(frame, 5, "Answer", True)
         ttk.Button(frame, text="Register", command=lambda: self.register(
             username.get(), password.get(), question.get(), answer.get())).grid(row=6, column=1, sticky="e", pady=(15, 0))
