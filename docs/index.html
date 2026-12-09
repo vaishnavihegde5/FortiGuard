@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FortiGuard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f4f6f8; color: #1d2939; font: 16px system-ui, sans-serif; }
+    main { width: min(92vw, 430px); padding: 32px; border-radius: 16px; background: white; box-shadow: 0 18px 55px #10182818; }
+    h1 { margin: 0; text-align: center; color: #176b3a; } p { text-align: center; color: #667085; }
+    label { display: grid; gap: 6px; margin: 12px 0; font-weight: 600; } input { width: 100%; padding: 11px; border: 1px solid #d0d5dd; border-radius: 8px; font: inherit; }
+    button { width: 100%; margin-top: 12px; padding: 11px; border: 0; border-radius: 8px; background: #176b3a; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    button.secondary { background: transparent; color: #176b3a; } #message { min-height: 24px; color: #176b3a; font-weight: 600; text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>FortiGuard</h1>
+    <p id="subtitle">Three-level authentication demo</p>
+    <form id="form"></form>
+    <div id="message"></div>
+  </main>
+  <script>
+    const form = document.querySelector('#form'), subtitle = document.querySelector('#subtitle'), message = document.querySelector('#message');
+    const fields = (...items) => items.map(([name, type = 'text']) => `<label>${name}<input required name="${name}" type="${type}"></label>`).join('');
+    const button = (text) => `<button>${text}</button>`;
+    const render = (title, html, submit) => { subtitle.textContent = title; form.innerHTML = html; form.onsubmit = event => { event.preventDefault(); submit(new FormData(form)); }; };
+    const register = () => render('Create an account', fields(['Username'], ['Password', 'password'], ['Security question'], ['Security answer', 'password']) + button('Register'), data => {
+      localStorage.user = JSON.stringify(Object.fromEntries(data)); message.textContent = 'Registered successfully.'; login();
+    });
+    const login = () => render('Level 1 of 3 - Password', fields(['Username'], ['Password', 'password']) + button('Continue'), data => {
+      const user = JSON.parse(localStorage.user || '{}');
+      if (data.get('Username') !== user.Username || data.get('Password') !== user.Password) return message.textContent = 'Incorrect username or password.';
+      const otp = String(Math.floor(100000 + Math.random() * 900000)); otpPage(user, otp);
+    });
+    const otpPage = (user, otp) => render(`Level 2 of 3 - Demo OTP: ${otp}`, fields(['Enter OTP']) + button('Verify'), data => {
+      if (data.get('Enter OTP') !== otp) return message.textContent = 'Incorrect OTP.'; question(user);
+    });
+    const question = user => render(`Level 3 of 3 - ${user['Security question']}`, fields(['Answer', 'password']) + button('Unlock'), data => {
+      message.textContent = data.get('Answer') === user['Security answer'] ? `Access granted. Welcome, ${user.Username}!` : 'Incorrect security answer.';
+    });
+    localStorage.user ? login() : register();
+  </script>
+</body>
+</html>
