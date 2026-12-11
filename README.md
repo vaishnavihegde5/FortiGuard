@@ -12,7 +12,11 @@ FortiGuard demonstrates account registration, password verification, a locally d
 - Tkinter desktop interface
 
 ## Architecture and workflow
-Tkinter UI -> SQLite user record -> password check -> demo OTP -> security-answer check.
+```text
+┌────┐ → ┌──────────┐ → ┌────────┐ → ┌─────┐ → ┌────────┐
+│ UI │   │ SQLite   │   │ Password│   │ OTP │   │ Answer │
+└────┘   └──────────┘   └────────┘   └─────┘   └────────┘
+```
 
 This is an educational demo, not production authentication: the OTP is displayed in the interface and SHA-256 alone is not suitable for password storage in a real service.
 
