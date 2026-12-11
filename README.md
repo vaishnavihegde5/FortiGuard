@@ -1,17 +1,37 @@
 # FortiGuard
 
-A minimal Python/Tkinter implementation of a three-level password system.
+Desktop three-stage authentication demonstration built with Python and Tkinter.
 
-1. Register a username, password, and security question.
-2. Sign in with the password (level 1).
-3. Enter the displayed demo OTP (level 2) and answer the security question (level 3).
+## Overview
+FortiGuard demonstrates account registration, password verification, a locally displayed demo OTP, and a security-question challenge. User records are stored in a local SQLite database.
 
-## Run
+## Key features
+- Password and answer hashing with SHA-256
+- Three sequential authentication levels
+- SQLite-backed local user records
+- Tkinter desktop interface
 
-Python 3 with Tkinter is the only requirement:
+## Architecture and workflow
+Tkinter UI -> SQLite user record -> password check -> demo OTP -> security-answer check.
 
-```bash
+This is an educational demo, not production authentication: the OTP is displayed in the interface and SHA-256 alone is not suitable for password storage in a real service.
+
+## Tech stack
+Python 3, Tkinter, SQLite, hashlib, and secrets.
+
+## Repository structure
+app.py contains the desktop application. docs contains the static project page. fortiguard.db is generated locally and ignored by Git.
+
+## Installation and setup
 python app.py
-```
 
-User records are stored locally in `fortiguard.db`, which is generated on first run and ignored by Git.
+Python 3 with Tkinter is the only requirement.
+
+## API reference
+This is a local desktop application and has no HTTP API.
+
+## Docker deployment
+Not recommended: Tkinter requires a graphical desktop environment. Run it locally instead.
+
+## License
+MIT. See LICENSE.
